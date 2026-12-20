@@ -1,5 +1,6 @@
 from fastapi import FastAPI , HTTPException
-from fastapi.responses import RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse
+from pathlib import Path
 
 from app import db
 from app.schema import UrlIN , Url 
@@ -19,7 +20,15 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="url shortner", lifespan=lifespan)
 
 
-def make_code(): 
+INDEX_HTML = Path(__file__).parent / "static" / "index.html"
+
+
+@app.get("/", include_in_schema=False)
+def home():
+    return FileResponse(INDEX_HTML)
+
+
+def make_code():
     chars = string.ascii_letters + string.digits
     return "".join(secrets.choice(chars)for _ in range(6))
 

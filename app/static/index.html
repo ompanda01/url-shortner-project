@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URL Shortener</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --panel: #12151c;
+      --panel-2: #181c25;
+      --border: #242a36;
+      --text: #e6e9ef;
+      --muted: #8a93a6;
+      --accent: #7c8cff;
+      --accent-2: #5b6cf0;
+      --ok: #4ade80;
+      --err: #f87171;
+      --radius: 12px;
+      --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 500px at 50% -10%, rgba(124, 140, 255, 0.12), transparent 70%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      justify-content: center;
+      padding: 72px 20px 40px;
+    }
+
+    main { width: 100%; max-width: 640px; }
+
+    header { text-align: center; margin-bottom: 36px; }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .logo-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(30px, 6vw, 42px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .sub { margin: 0; color: var(--muted); font-size: 16px; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    form { display: flex; gap: 10px; }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font: 15px var(--sans);
+      padding: 14px 16px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input::placeholder { color: #5b6375; }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124, 140, 255, 0.18);
+    }
+
+    button {
+      font: 600 15px var(--sans);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s, opacity 0.15s;
+    }
+
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.6; cursor: default; }
+
+    .primary {
+      background: var(--accent);
+      color: #0b0d12;
+      padding: 0 22px;
+      white-space: nowrap;
+    }
+
+    .primary:hover:not(:disabled) { background: #93a0ff; }
+
+    .ghost {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+
+    .ghost:hover { border-color: #3a4252; }
+
+    .error {
+      color: var(--err);
+      font-size: 14px;
+      margin: 12px 2px 0;
+      display: none;
+    }
+
+    .result {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      animation: rise 0.25s ease-out;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .result-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .short {
+      font-family: var(--mono);
+      font-size: 17px;
+      color: var(--accent);
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+
+    .short:hover { text-decoration: underline; }
+
+    .orig {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    section.history { margin-top: 36px; }
+
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .link-btn {
+      background: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 4px 0;
+    }
+
+    .link-btn:hover { color: var(--text); }
+
+    ul { list-style: none; margin: 0; padding: 0; }
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--panel);
+      margin-bottom: 8px;
+    }
+
+    li .info { flex: 1; min-width: 0; }
+    li .short { font-size: 15px; }
+
+    .empty {
+      color: #5b6375;
+      font-size: 14px;
+      text-align: center;
+      padding: 24px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
+
+    footer {
+      margin-top: 48px;
+      text-align: center;
+      font-size: 13px;
+      color: #5b6375;
+    }
+
+    footer a { color: var(--muted); }
+
+    @media (max-width: 520px) {
+      body { padding-top: 48px; }
+      form { flex-direction: column; }
+      .primary { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="logo"><span class="logo-dot"></span>shortner</div>
+      <h1>Shorten your long links</h1>
+      <p class="sub">Paste a URL and get a short link you can share.</p>
+    </header>
+
+    <div class="card">
+      <form id="form">
+        <input id="url" type="text" placeholder="https://example.com/a/very/long/link" autocomplete="off" autofocus required>
+        <button class="primary" id="submit" type="submit">Shorten</button>
+      </form>
+      <p class="error" id="error"></p>
+
+      <div class="result" id="result">
+        <div class="result-row">
+          <a class="short" id="short" target="_blank" rel="noopener"></a>
+          <button class="ghost" id="copy" type="button">Copy</button>
+        </div>
+        <div class="orig" id="orig"></div>
+      </div>
+    </div>
+
+    <section class="history">
+      <div class="history-head">
+        <h2>Recent links</h2>
+        <button class="link-btn" id="clear" type="button">Clear</button>
+      </div>
+      <ul id="list"></ul>
+    </section>
+
+    <footer>FastAPI + MySQL · <a href="/docs">API docs</a></footer>
+  </main>
+
+  <script>
+    const KEY = "shortner.history";
+    const $ = (id) => document.getElementById(id);
+
+    const form = $("form"), input = $("url"), submit = $("submit");
+    const errorEl = $("error"), result = $("result");
+    const shortEl = $("short"), origEl = $("orig"), copyBtn = $("copy");
+    const list = $("list");
+
+    const shortLink = (code) => `${location.origin}/${code}`;
+
+    function loadHistory() {
+      try { return JSON.parse(localStorage.getItem(KEY)) || []; }
+      catch { return []; }
+    }
+
+    function saveHistory(items) {
+      localStorage.setItem(KEY, JSON.stringify(items.slice(0, 10)));
+    }
+
+    function normalize(url) {
+      url = url.trim();
+      if (url && !/^https?:\/\//i.test(url)) url = "https://" + url;
+      return url;
+    }
+
+    async function copy(text, btn) {
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = "Copied";
+      } catch {
+        btn.textContent = "Failed";
+      }
+      setTimeout(() => (btn.textContent = "Copy"), 1500);
+    }
+
+    function renderHistory() {
+      const items = loadHistory();
+      list.replaceChildren();
+      $("clear").style.display = items.length ? "" : "none";
+
+      if (!items.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "No links yet. Your shortened links will show up here.";
+        list.append(empty);
+        return;
+      }
+
+      for (const item of items) {
+        const li = document.createElement("li");
+        const info = document.createElement("div");
+        info.className = "info";
+
+        const a = document.createElement("a");
+        a.className = "short";
+        a.href = shortLink(item.short_url);
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = shortLink(item.short_url).replace(/^https?:\/\//, "");
+
+        const orig = document.createElement("div");
+        orig.className = "orig";
+        orig.textContent = item.original_url;
+        orig.title = item.original_url;
+
+        const btn = document.createElement("button");
+        btn.className = "ghost";
+        btn.type = "button";
+        btn.textContent = "Copy";
+        btn.onclick = () => copy(shortLink(item.short_url), btn);
+
+        info.append(a, orig);
+        li.append(info, btn);
+        list.append(li);
+      }
+    }
+
+    function showError(msg) {
+      errorEl.textContent = msg;
+      errorEl.style.display = "block";
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorEl.style.display = "none";
+
+      const url = normalize(input.value);
+      try { new URL(url); }
+      catch { return showError("Please enter a valid URL."); }
+
+      submit.disabled = true;
+      submit.textContent = "Shortening...";
+
+      try {
+        const res = await fetch("/shorten", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ original_url: url }),
+        });
+        if (!res.ok) throw new Error(`Server error (${res.status})`);
+        const data = await res.json();
+
+        const link = shortLink(data.short_url);
+        shortEl.href = link;
+        shortEl.textContent = link.replace(/^https?:\/\//, "");
+        origEl.textContent = data.original_url;
+        origEl.title = data.original_url;
+        result.style.display = "block";
+        copyBtn.textContent = "Copy";
+
+        saveHistory([data, ...loadHistory().filter((i) => i.short_url !== data.short_url)]);
+        renderHistory();
+        input.value = "";
+      } catch (err) {
+        showError(err.message === "Failed to fetch" ? "Could not reach the server." : err.message);
+      } finally {
+        submit.disabled = false;
+        submit.textContent = "Shorten";
+      }
+    });
+
+    copyBtn.onclick = () => copy(shortEl.href, copyBtn);
+    $("clear").onclick = () => { localStorage.removeItem(KEY); renderHistory(); };
+
+    renderHistory();
+  </script>
+</body>
+</html>
