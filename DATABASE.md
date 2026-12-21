@@ -4,7 +4,7 @@ MySQL 8.4 runs in Docker (`docker-compose.yml`).
 
 | Setting   | Value                                          |
 |-----------|------------------------------------------------|
-| Container | `mysql`                                        |
+| Container | `sql`                                          |
 | Host      | `127.0.0.1`                                    |
 | Port      | `3310` (on your Mac) → `3306` (inside the container) |
 | Database  | `url_shortner`                                 |
@@ -60,7 +60,7 @@ docker compose up -d          # init.sql runs again
 
 ```bash
 # from inside the container
-docker exec -it mysql mysql -u url_shortner -p url_shortner
+docker exec -it sql mysql -u url_shortner -p url_shortner
 
 # from your Mac (needs the mysql client installed)
 mysql -h 127.0.0.1 -P 3310 -u url_shortner -p url_shortner
@@ -86,10 +86,10 @@ DELETE FROM url WHERE short_url = 'google1';
 
 ```bash
 # backup
-docker exec mysql mysqldump -u url_shortner -purl_shortner url_shortner > backup.sql
+docker exec sql mysqldump -u url_shortner -purl_shortner url_shortner > backup.sql
 
 # restore
-docker exec -i mysql mysql -u url_shortner -purl_shortner url_shortner < backup.sql
+docker exec -i sql mysql -u url_shortner -purl_shortner url_shortner < backup.sql
 ```
 
 ## Connecting from DBeaver
