@@ -112,4 +112,7 @@ git push
 # bring the latest main into shortner
 git checkout main && git pull
 git checkout shortner && git merge main && git push
+
+
 ```
+Made by me while learning FastAPI.
