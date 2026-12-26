@@ -8,8 +8,8 @@ MySQL 8.4 runs in Docker (`docker-compose.yml`).
 | Host      | `127.0.0.1`                                    |
 | Port      | `3310` (on your Mac) → `3306` (inside the container) |
 | Database  | `url_shortner`                                 |
-| User      | `url_shortner` / password `url_shortner`       |
-| Root      | `root` / password from `MYSQL_ROOT_PASSWORD` in `docker-compose.yml` |
+| User      | `url_shortner` / password from `.env`          |
+| Root      | `root` / password from `.env` |
 
 The port is bound to `127.0.0.1` only, so the database cannot be reached from other machines.
 
@@ -66,7 +66,7 @@ docker exec -it sql mysql -u url_shortner -p url_shortner
 mysql -h 127.0.0.1 -P 3310 -u url_shortner -p url_shortner
 ```
 
-Enter the password `url_shortner` when asked.
+Enter the `DB_PASSWORD` from your `.env` when asked.
 
 ## Useful queries
 
@@ -86,16 +86,16 @@ DELETE FROM url WHERE short_url = 'google1';
 
 ```bash
 # backup
-docker exec sql mysqldump -u url_shortner -purl_shortner url_shortner > backup.sql
+docker exec sql sh -c 'mysqldump -u url_shortner -p"$MYSQL_PASSWORD" url_shortner' > backup.sql
 
 # restore
-docker exec -i sql mysql -u url_shortner -purl_shortner url_shortner < backup.sql
+docker exec -i sql sh -c 'mysql -u url_shortner -p"$MYSQL_PASSWORD" url_shortner' < backup.sql
 ```
 
 ## Connecting from DBeaver
 
 1. New Connection → **MySQL**
-2. Host `127.0.0.1`, Port `3310`, Database `url_shortner`, User `url_shortner`, Password `url_shortner`
+2. Host `127.0.0.1`, Port `3310`, Database `url_shortner`, User `url_shortner`, Password: the `DB_PASSWORD` from your `.env`
 3. **Driver properties** tab:
    - `allowPublicKeyRetrieval` = `true`
    - `useSSL` = `false`

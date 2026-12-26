@@ -4,10 +4,10 @@ services:
     container_name: sql
     restart: unless-stopped
     environment: 
-        MYSQL_ROOT_PASSWORD: rootpass
-        MYSQL_DATABASE: url_shortner
-        MYSQL_USER: url_shortner
-        MYSQL_PASSWORD: url_shortner
+        MYSQL_ROOT_PASSWORD: ${ROOTPASS}
+        MYSQL_DATABASE: ${DATABASE}
+        MYSQL_USER: ${DB_USER}
+        MYSQL_PASSWORD: ${DB_PASSWORD}
     ports:
     - "127.0.0.1:3310:3306"
     volumes: 

@@ -45,7 +45,7 @@ pip install -r requirements.txt
 DB_HOST=127.0.0.1
 DB_PORT=3310
 DB_USER=url_shortner
-DB_PASSWORD=url_shortner
+DB_PASSWORD=your_password_here
 DB_NAME=url_shortner
 DB_POOL_SIZE=5
 ```
