@@ -15,3 +15,10 @@ class Url(UrlIN):
     created: datetime
 
 
+class Ask(BaseModel):
+    question: str = Field(min_length=1 , max_length=350)
+    
+
+
+
+

@@ -8,12 +8,18 @@ from app.schema import UrlIN , Url
 import secrets
 import string
 from contextlib import asynccontextmanager
+from app import rag
+from app.schema import Ask
+
 
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    db.open_pool()
+
+    rag.build_index()
+
+
     yield
 
 
@@ -64,4 +70,9 @@ def get_shorten(short_url : str):
     db.run_query("UPDATE url SET clicks = clicks +  1 WHERE short_url = %s", (short_url,))
 
     return RedirectResponse(rows[0]["original_url"])
+
+
+@app.post("/ask")
+def ask(body: Ask):
+    return {"answer" : rag.answer(body.question)}
 
